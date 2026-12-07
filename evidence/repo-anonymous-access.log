@@ -1,7 +1,7 @@
 == 匿名可访问实测（无任何 Authorization 头） ==
-codeload tarball : 200 35092
-tree (short sha)  : 200 261971
-tree (full sha)   : 200 262324
+codeload tarball : 200 35900
+tree (short sha)  : 200 262344
+tree (full sha)   : 200 262719
 raw README.md     : 200 6140
 raw permission-matrix.md : 200 5646
 raw query.py      : 200 4703
@@ -9,6 +9,8 @@ raw deps.py       : 200 3195
 raw masking.py    : 200 1794
 raw test_permission_matrix.py : 200 10308
 raw evidence/permission-matrix.log : 200 4199
-archive (short sha) : 200 35092
+raw evidence/clean-clone-pytest.log : 200 114
+raw evidence/repo-anonymous-access.log : 200 527
+archive (short sha) : 200 35900
 
 说明：上面的 {http_code} {size_download} 为 curl 实测的 HTTP 状态码与下载字节数。
