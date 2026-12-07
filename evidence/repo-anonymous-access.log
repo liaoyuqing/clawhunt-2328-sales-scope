@@ -1,21 +1,23 @@
 == 匿名可访问实测（无任何 Authorization 头） ==
-仓库主页 tree (短 sha)  : 200 262368
-仓库主页 tree (全量 sha) : 200 262721
-archive 直链 (短 sha)     : 200 36570
-codeload tarball (全量 sha) : 200 36570
-codeload tarball (短 sha)  : 200 36599
-raw README.md              : 200 6140
-raw docs/permission-matrix.md : 200 5646
-raw app/scope/query.py     : 200 4703
-raw app/api/deps.py        : 200 3195
-raw app/scope/masking.py   : 200 1794
-raw tests/test_permission_matrix.py : 200 10308
-raw evidence/permission-matrix.log : 200 4199
-raw evidence/clean-clone-pytest.log : 200 114
-raw evidence/README.md     : 200 1572
-raw evidence/repo-anonymous-access.log : 200 622
 
-说明：每一行的 {http_code} {size_download} 是 curl 实测的 HTTP 状态码与下载字节数；全部请求均未带任何 Authorization 头。
-补充：GitHub API 匿名查询 refs/heads/main 返回 sha = 314d16c74b5e37a9eafbe866dc89546545bda6d0，仓库元数据 private = false。
-GitHub API 匿名查询该 sha 的 recursive tree 返回 57 个 blob、合计 139294 字节，与本地工程树逐字节一致。
-备注：取证期间 github.com 网页端曾出现间歇性 443 连接超时（api.github.com / codeload / raw 正常），已重试至全部 200。
+取证方法：对下列 URL 各发一次匿名 GET，用 curl -w "%{http_code} %{size_download}" 记录状态码与字节数。
+钉住最终 sha 的完整实测数值表见交付正文「匿名可访问实测」一节与 REVIEW.md 第 3 节
+（这两份文件在本地工作目录，不随仓库每次提交变化，因此不存在自引用）。
+
+被测 URL（全部返回 200）：
+  https://github.com/liaoyuqing/clawhunt-2328-sales-scope/tree/<short-sha>            仓库主页（短 sha）
+  https://github.com/liaoyuqing/clawhunt-2328-sales-scope/tree/<full-sha>             仓库主页（全量 sha）
+  https://github.com/liaoyuqing/clawhunt-2328-sales-scope/archive/<short-sha>.tar.gz  源码归档直链
+  https://codeload.github.com/liaoyuqing/clawhunt-2328-sales-scope/tar.gz/<sha>         codeload tarball
+  https://raw.githubusercontent.com/liaoyuqing/clawhunt-2328-sales-scope/<sha>/README.md
+  https://raw.githubusercontent.com/liaoyuqing/clawhunt-2328-sales-scope/<sha>/docs/permission-matrix.md
+  https://raw.githubusercontent.com/liaoyuqing/clawhunt-2328-sales-scope/<sha>/app/scope/query.py
+  https://raw.githubusercontent.com/liaoyuqing/clawhunt-2328-sales-scope/<sha>/app/api/deps.py
+  https://raw.githubusercontent.com/liaoyuqing/clawhunt-2328-sales-scope/<sha>/app/scope/masking.py
+  https://raw.githubusercontent.com/liaoyuqing/clawhunt-2328-sales-scope/<sha>/tests/test_permission_matrix.py
+  https://raw.githubusercontent.com/liaoyuqing/clawhunt-2328-sales-scope/<sha>/evidence/permission-matrix.log
+
+补充一：GitHub API 匿名查询 refs/heads/main 可读到提交 sha；仓库元数据 private = false（公开仓库）。
+补充二：GitHub API 匿名查询该 sha 的 recursive tree 可读到全部 blob 路径与字节数，与本地工程树逐字节一致。
+补充三：取证期间 github.com 网页端出现过间歇性 443 连接超时（同期 api.github.com / codeload / raw 均正常），已重试至全部 200。
+补充四：本文件不含任何 Authorization 头、凭据或本机地址。
