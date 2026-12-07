@@ -21,3 +21,10 @@
 补充二：GitHub API 匿名查询该 sha 的 recursive tree 可读到全部 blob 路径与字节数，与本地工程树逐字节一致。
 补充三：取证期间 github.com 网页端出现过间歇性 443 连接超时（同期 api.github.com / codeload / raw 均正常），已重试至全部 200。
 补充四：本文件不含任何 Authorization 头、凭据或本机地址。
+
+== 远端内容与本地工程树的逐文件校验 ==
+
+方法：GitHub API 匿名查询该 sha 的 recursive tree 拿到每个 blob 的 sha，
+      与本地 `git hash-object <file>` 的结果逐个比对。
+结果：远端 57 个 blob、本地 57 个文件；sha 不一致 0 个，远端独有 0 个，本地独有 0 个 —— 全部逐字节一致。
+（注：本条校验在本地工作目录执行并记入复核包，见 delivery\work\2328\REVIEW.md 第 3 节。）
