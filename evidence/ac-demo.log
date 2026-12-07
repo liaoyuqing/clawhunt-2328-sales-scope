@@ -1,0 +1,31 @@
+### 顾问视角（sales_rep）范围说明
+200 {'user_id': '10000000-0000-4000-8000-000000000001', 'role': 'sales_rep', 'org_id': '11111111-1111-4111-8111-111111111111', 'site_id': 'aaaaaaaa-0000-4000-8000-000000000001', 'team_size': 1, 'visible_leads': 5}
+
+### 顾问线索列表（只含本人名下 + 公海）
+  company='虚构企业甲一' pool_status='private' phone='000-0000-1111' owner_id='10000000-0000-4000-8000-000000000001'
+  company='虚构企业公海' pool_status='public' phone='*********9876' owner_id=None
+  company='虚构企业会所二' pool_status='private' phone='000-0000-4444' owner_id='10000000-0000-4000-8000-000000000001'
+  company='虚构企业已交接' pool_status='private' phone='000-0000-6666' owner_id='10000000-0000-4000-8000-000000000001'
+  company='虚构企业已交接未签约' pool_status='private' phone='000-0000-7777' owner_id='10000000-0000-4000-8000-000000000001'
+
+### AC2 顾问按 id 请求他人名下线索
+  GET 他人线索 -> 404 {'detail': '记录不存在'}
+  GET 他人跟进 -> 404 {'detail': '记录不存在'}
+  GET 不存在 id -> 404 {'detail': '记录不存在'}
+
+### AC3 公海线索手机号
+  库中明文      : 000-0000-9876
+  接口返回      : *********9876
+  后 4 位明文    : 9876
+  其余是否全星号 : True
+  owner_id 是否暴露: None
+
+### AC4 跨 org 查询
+  乙 org 管理员 GET /api/v1/sales/leads -> 200 共 1 条
+  乙 org 管理员 GET /api/v1/sales/follow-ups -> 200 共 1 条
+  乙 org 管理员 GET /api/v1/sales/visits -> 200 共 0 条
+  乙 org 管理员 GET /api/v1/sales/quotations -> 200 共 0 条
+  乙 org 管理员 GET /api/v1/sales/contracts -> 200 共 0 条
+  乙 org 管理员看到的线索: ['虚构企业乙租户']
+
+[EXIT CODE] 0

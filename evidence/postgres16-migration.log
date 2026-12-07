@@ -1,0 +1,27 @@
+== pg16-check (PostgreSQL 16.16 + pgvector 隧道自检) ==
+PG: PostgreSQL 16.16
+pgvector: 0.8.7
+RESULT: OK
+
+
+[EXIT CODE] 0
+
+== alembic upgrade head (schema=clawhunt_2328_mig) ==
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+[EXIT CODE] 0
+
+== verify created tables and columns ==
+server_version: PostgreSQL 16.16 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 12.3.0 20230508 (Anolis OS 12.3.0-15), 64-bit
+schema: clawhunt_2328_mig
+tables: 6
+  - alembic_version -> version_num
+  - sales_contract -> id,org_id,site_id,created_at,created_by,updated_at,deleted_at,lead_id,amount_cents,status,signed_at
+  - sales_follow_up -> id,org_id,site_id,created_at,created_by,updated_at,deleted_at,lead_id,content,contact_phone,occurred_at
+  - sales_lead -> id,org_id,site_id,created_at,created_by,updated_at,deleted_at,company_name,industry,source,pool_status,pool_entered_at,owner_id,contact_name,contact_phone,handed_over_to,handed_over_at
+  - sales_quotation -> id,org_id,site_id,created_at,created_by,updated_at,deleted_at,lead_id,amount_cents,status,issued_at,note
+  - sales_visit -> id,org_id,site_id,created_at,created_by,updated_at,deleted_at,lead_id,visited_at,visitor_count,note
+alembic_version: 0001_init
+
+[EXIT CODE] 0
