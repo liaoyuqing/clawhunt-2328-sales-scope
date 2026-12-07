@@ -1,0 +1,39 @@
+权限矩阵：5 角色 × 4 对象（每格 1 个真实用例，PASS/FAIL 即用例执行结果）
+======================================================================================================================
+角色                  线索                        跟进                        报价                        合同                        
+----------------------------------------------------------------------------------------------------------------------
+sales_rep           PASS (rep_lead)           PASS (rep_follow_up)      PASS (rep_quotation)      PASS (rep_contract)       
+sales_supervisor    PASS (sup_lead)           PASS (sup_follow_up)      PASS (sup_quotation)      PASS (sup_contract)       
+site_manager        PASS (site_lead)          PASS (site_follow_up)     PASS (site_quotation)     PASS (site_contract)      
+member_manager      PASS (member_lead)        PASS (member_follow_up)   PASS (member_quotation)   PASS (member_contract)    
+sys_admin           PASS (admin_lead)         PASS (admin_follow_up)    PASS (admin_quotation)    PASS (admin_contract)     
+----------------------------------------------------------------------------------------------------------------------
+
+逐格明细：角色 × 对象 | 用例 | 结果 | 可见数据标签 | 可见行数
+  sales_rep            x 线索   | test_matrix_rep_lead             | PASS  | handover,handover_unsigned,own,public,site2 | 5
+  sales_rep            x 跟进   | test_matrix_rep_follow_up        | PASS  | own,public                               | 2
+  sales_rep            x 报价   | test_matrix_rep_quotation        | PASS  | own                                      | 1
+  sales_rep            x 合同   | test_matrix_rep_contract         | PASS  | handover,handover_unsigned,own           | 3
+  sales_supervisor     x 线索   | test_matrix_sup_lead             | PASS  | handover,handover_unsigned,other,own,public,site2 | 6
+  sales_supervisor     x 跟进   | test_matrix_sup_follow_up        | PASS  | other,own,public                         | 3
+  sales_supervisor     x 报价   | test_matrix_sup_quotation        | PASS  | other,own                                | 2
+  sales_supervisor     x 合同   | test_matrix_sup_contract         | PASS  | handover,handover_unsigned,other,own     | 4
+  site_manager         x 线索   | test_matrix_site_lead            | PASS  | handover,handover_unsigned,other,own,public | 6
+  site_manager         x 跟进   | test_matrix_site_follow_up       | PASS  | other,own,public                         | 3
+  site_manager         x 报价   | test_matrix_site_quotation       | PASS  | other,own                                | 2
+  site_manager         x 合同   | test_matrix_site_contract        | PASS  | handover,handover_unsigned,other,own     | 4
+  member_manager       x 线索   | test_matrix_member_lead          | PASS  | handover                                 | 1
+  member_manager       x 跟进   | test_matrix_member_follow_up     | PASS  | (无)                                      | 0
+  member_manager       x 报价   | test_matrix_member_quotation     | PASS  | (无)                                      | 0
+  member_manager       x 合同   | test_matrix_member_contract      | PASS  | handover                                 | 1
+  sys_admin            x 线索   | test_matrix_admin_lead           | PASS  | handover,handover_unsigned,other,own,public,site2 | 7
+  sys_admin            x 跟进   | test_matrix_admin_follow_up      | PASS  | other,own,public                         | 3
+  sys_admin            x 报价   | test_matrix_admin_quotation      | PASS  | other,own                                | 2
+  sys_admin            x 合同   | test_matrix_admin_contract       | PASS  | handover,handover_unsigned,other,own     | 4
+
+合计 20 格，PASS 20，FAIL 0
+规则：顾问=本人名下+公海；主管=本团队成员名下+公海；会所负责人=本会所 site_id 全部；
+      会员经理=已交接给本人且已签约企业相关（跟进/参观/报价不可见）；系统管理员=本 org 全量。
+跨 org 记录与软删除记录对所有角色一律不可见（AC4）。
+
+[EXIT CODE] 0
