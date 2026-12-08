@@ -14,6 +14,7 @@
 | clean-clone-pytest.log | python -m pytest -q | 从源码归档解压的干净 clone | 0 |
 | clean-clone-matrix.log | python scripts/matrix_report.py | 从源码归档解压的干净 clone | 0 |
 | clean-clone-ruff.log | python -m ruff check . | 从源码归档解压的干净 clone | 0 |
+| child-phone-leak-repro.log | python scripts/repro_child_phone_leak.py | 内存 SQLite | 0（泄漏点 0） |
 | repo-anonymous-access.log | curl 匿名访问仓库 / tarball / raw 文件 | 无 Authorization 头 | 全部 200 |
 
 说明：

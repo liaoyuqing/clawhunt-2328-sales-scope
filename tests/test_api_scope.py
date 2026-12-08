@@ -169,3 +169,46 @@ def test_api_stub_token_resolves_identity():
     user = client.resolve_user("10000000-0000-4000-8000-000000000004")
     assert user.role == "sales_supervisor"
     assert user.team_member_ids
+
+
+# ───────── 返修 1：公海线索下的子记录同样脱敏（AC3 覆盖面缺陷） ─────────
+
+
+def test_api_follow_up_list_masks_public_pool_phone(api):
+    """返修回归：顾问从 /follow-ups 列表读公海线索下的跟进，手机号只有后 4 位明文。
+
+    这条曾经是真缺陷：脱敏只做在 /leads 上，子记录接口直接透出明文，
+    同一公海线索的手机号可以从 /follow-ups 绕过 mask_phone 拿到。
+    """
+    client, data = api
+    raw = data["public"].contact_phone
+    resp = client.get("/api/v1/sales/follow-ups")
+    assert resp.status_code == 200
+    rows = [r for r in resp.json() if r["content"] == "虚构跟进公海"]
+    assert rows, "公海线索下的跟进应当对顾问可见"
+    phone = rows[0]["contact_phone"]
+    assert phone is not None
+    assert raw not in phone, "子记录不得返回公海线索的完整手机号"
+    assert phone.endswith(raw[-4:])
+    assert set(phone[:-4]) == {"*"}
+
+
+def test_api_follow_up_by_id_masks_public_pool_phone(api):
+    """返修回归：顾问按 id 读公海线索下的跟进，手机号同样只有后 4 位明文。"""
+    client, data = api
+    raw = data["public"].contact_phone
+    resp = client.get(f"/api/v1/sales/follow-ups/{data['fu_public'].id}")
+    assert resp.status_code == 200
+    phone = resp.json()["contact_phone"]
+    assert phone is not None
+    assert raw not in phone, "按 id 读子记录同样不得返回完整手机号"
+    assert phone.endswith(raw[-4:])
+    assert set(phone[:-4]) == {"*"}
+
+
+def test_api_follow_up_own_lead_phone_not_masked(api):
+    """返修边界：本人名下线索下的跟进，手机号不脱敏（脱敏只针对公海）。"""
+    client, data = api
+    resp = client.get(f"/api/v1/sales/follow-ups/{data['fu_own'].id}")
+    assert resp.status_code == 200
+    assert resp.json()["contact_phone"] == data["fu_own"].contact_phone

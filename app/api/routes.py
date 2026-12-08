@@ -72,13 +72,41 @@ def _lead_payload(scope: SalesScope, lead: Lead) -> dict:
     return data
 
 
-def _child_payload(record) -> dict:
-    """子记录（跟进 / 参观 / 报价 / 合同）出参。"""
+def _masked_lead_ids(scope: SalesScope, records) -> set:
+    """这批子记录里，哪些「所属线索」对当前用户属于公海脱敏。
+
+    子记录本身可能带手机号列（跟进的 contact_phone），若只在线索出参上脱敏，
+    顾问就能从子记录接口拿到同一公海线索的完整明文。因此脱敏判定必须按
+    「子记录所属线索」来做，而不是按子记录自身的字段。
+
+    查不到所属线索时按脱敏处理（fail-closed）：宁可少给 4 位，也不漏明文。
+    """
+    lead_ids = {record.lead_id for record in records}
+    if not lead_ids:
+        return set()
+    rows = scope.session.execute(scope.stmt(Lead).where(Lead.id.in_(lead_ids))).scalars().all()
+    found = {row.id: row for row in rows}
+    masked = set()
+    for lead_id in lead_ids:
+        lead = found.get(lead_id)
+        if lead is None or _is_public_pool_masked(scope, lead):
+            masked.add(lead_id)
+    return masked
+
+
+def _child_payload(record, masked_lead_ids: set) -> dict:
+    """子记录（跟进 / 参观 / 报价 / 合同）出参。
+
+    公海线索下的子记录：手机号同样只保留后 4 位明文（与 /leads 一致）。
+    """
+    phone = getattr(record, "contact_phone", None)
+    if record.lead_id in masked_lead_ids:
+        phone = mask_phone(phone)
     return {
         "id": str(record.id),
         "lead_id": str(record.lead_id),
         "content": getattr(record, "content", None),
-        "contact_phone": getattr(record, "contact_phone", None),
+        "contact_phone": phone,
         "occurred_at": getattr(record, "occurred_at", None),
         "visited_at": getattr(record, "visited_at", None),
         "visitor_count": getattr(record, "visitor_count", None),
@@ -128,7 +156,9 @@ def list_follow_ups(
     limit: int = Query(default=100, ge=1, le=500),
 ) -> list[FollowUpOut]:
     """跟进记录列表（范围内）。"""
-    return [FollowUpOut(**_child_payload(row)) for row in scope.scalars(FollowUp)[:limit]]
+    rows = scope.scalars(FollowUp)[:limit]
+    masked = _masked_lead_ids(scope, rows)
+    return [FollowUpOut(**_child_payload(row, masked)) for row in rows]
 
 
 @router.get("/follow-ups/{record_id}", response_model=FollowUpOut)
@@ -137,7 +167,7 @@ def read_follow_up(record_id: uuid.UUID, scope: SalesScope = Depends(get_sales_s
     record = scope.one(FollowUp, record_id)
     if record is None:
         raise HTTPException(status_code=404, detail="记录不存在")
-    return FollowUpOut(**_child_payload(record))
+    return FollowUpOut(**_child_payload(record, _masked_lead_ids(scope, [record])))
 
 
 @router.get("/visits", response_model=list[VisitOut])
@@ -146,7 +176,9 @@ def list_visits(
     limit: int = Query(default=100, ge=1, le=500),
 ) -> list[VisitOut]:
     """参观记录列表（范围内）。"""
-    return [VisitOut(**_child_payload(row)) for row in scope.scalars(Visit)[:limit]]
+    rows = scope.scalars(Visit)[:limit]
+    masked = _masked_lead_ids(scope, rows)
+    return [VisitOut(**_child_payload(row, masked)) for row in rows]
 
 
 @router.get("/visits/{record_id}", response_model=VisitOut)
@@ -155,7 +187,7 @@ def read_visit(record_id: uuid.UUID, scope: SalesScope = Depends(get_sales_scope
     record = scope.one(Visit, record_id)
     if record is None:
         raise HTTPException(status_code=404, detail="记录不存在")
-    return VisitOut(**_child_payload(record))
+    return VisitOut(**_child_payload(record, _masked_lead_ids(scope, [record])))
 
 
 @router.get("/quotations", response_model=list[QuotationOut])
@@ -164,7 +196,9 @@ def list_quotations(
     limit: int = Query(default=100, ge=1, le=500),
 ) -> list[QuotationOut]:
     """报价单列表（范围内）。"""
-    return [QuotationOut(**_child_payload(row)) for row in scope.scalars(Quotation)[:limit]]
+    rows = scope.scalars(Quotation)[:limit]
+    masked = _masked_lead_ids(scope, rows)
+    return [QuotationOut(**_child_payload(row, masked)) for row in rows]
 
 
 @router.get("/quotations/{record_id}", response_model=QuotationOut)
@@ -173,7 +207,7 @@ def read_quotation(record_id: uuid.UUID, scope: SalesScope = Depends(get_sales_s
     record = scope.one(Quotation, record_id)
     if record is None:
         raise HTTPException(status_code=404, detail="记录不存在")
-    return QuotationOut(**_child_payload(record))
+    return QuotationOut(**_child_payload(record, _masked_lead_ids(scope, [record])))
 
 
 @router.get("/contracts", response_model=list[ContractOut])
@@ -182,7 +216,9 @@ def list_contracts(
     limit: int = Query(default=100, ge=1, le=500),
 ) -> list[ContractOut]:
     """合同列表（范围内）。"""
-    return [ContractOut(**_child_payload(row)) for row in scope.scalars(Contract)[:limit]]
+    rows = scope.scalars(Contract)[:limit]
+    masked = _masked_lead_ids(scope, rows)
+    return [ContractOut(**_child_payload(row, masked)) for row in rows]
 
 
 @router.get("/contracts/{record_id}", response_model=ContractOut)
@@ -191,4 +227,4 @@ def read_contract(record_id: uuid.UUID, scope: SalesScope = Depends(get_sales_sc
     record = scope.one(Contract, record_id)
     if record is None:
         raise HTTPException(status_code=404, detail="记录不存在")
-    return ContractOut(**_child_payload(record))
+    return ContractOut(**_child_payload(record, _masked_lead_ids(scope, [record])))
